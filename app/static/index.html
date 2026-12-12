@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sổ Chi Tiêu</title>
+<style>
+  :root{
+    --bg:#f4f6f4; --card:#fff; --ink:#1d2b22; --muted:#6b7c71;
+    --green:#1e7f4f; --green-soft:#e3f3ea; --red:#c2452d; --red-soft:#fdeae6;
+    --line:#e2e8e3; --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:76px}
+  header{background:var(--green);color:#fff;padding:18px 16px 14px}
+  header h1{font-size:20px;font-weight:700;letter-spacing:.2px}
+  header p{opacity:.8;font-size:13px;margin-top:2px}
+  main{max-width:640px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+  .card h2{font-size:15px;margin-bottom:12px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  label{font-size:12.5px;color:var(--muted);display:block;margin-bottom:4px}
+  input,select,textarea,button{font:inherit}
+  input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fbfcfb;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--green-soft);border-color:var(--green)}
+  button{cursor:pointer;border:none;border-radius:10px;padding:11px 16px;font-weight:600}
+  .btn-primary{background:var(--green);color:#fff;width:100%}
+  .btn-ghost{background:var(--green-soft);color:var(--green);padding:8px 12px;font-size:13px}
+  .btn-danger{background:var(--red-soft);color:var(--red);padding:6px 10px;font-size:12.5px}
+  .btn-x{background:none;color:var(--muted);padding:4px 8px;font-size:18px;line-height:1}
+  nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;max-width:640px;margin:0 auto;padding:8px 4px}
+  nav button{background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;padding:6px 14px;border-radius:10px}
+  nav button.active{color:var(--green);background:var(--green-soft)}
+  nav .ico{font-size:19px}
+  .tab{display:none}.tab.active{display:block}
+  .money{font-variant-numeric:tabular-nums;font-weight:700}
+  .money.exp{color:var(--red)}.money.inc{color:var(--green)}
+  .row{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:none}
+  .row .ic{width:36px;height:36px;border-radius:10px;background:var(--bg);display:grid;place-items:center;font-size:18px;flex:none}
+  .row .mid{flex:1;min-width:0}
+  .row .t{font-size:14px;font-weight:600}
+  .row .s{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sum{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center}
+  .sum div{background:var(--bg);border-radius:12px;padding:12px 6px}
+  .sum .v{font-size:16px;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums}
+  .sum .k{font-size:11.5px;color:var(--muted)}
+  .bars{display:flex;align-items:flex-end;gap:8px;height:130px;margin-top:8px}
+  .bars .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:100%}
+  .bars .b{width:100%;border-radius:6px 6px 0 0;min-height:2px}
+  .bars .b.e{background:var(--red)}.bars .b.i{background:var(--green)}
+  .bars .lb{font-size:10.5px;color:var(--muted)}
+  .legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:8px}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px}
+  .prog{height:8px;background:var(--bg);border-radius:99px;overflow:hidden;margin-top:6px}
+  .prog>i{display:block;height:100%;background:var(--green);border-radius:99px}
+  .prog.over>i{background:var(--red)}
+  .bud{margin-bottom:14px}
+  .bud .l1{display:flex;justify-content:space-between;font-size:13.5px;font-weight:600}
+  .bud .l1 span:last-child{font-weight:500;color:var(--muted);font-size:12.5px}
+  .empty{color:var(--muted);text-align:center;padding:24px 0;font-size:13.5px}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:#1d2b22;color:#fff;padding:10px 18px;border-radius:99px;font-size:13.5px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50}
+  .toast.show{opacity:1}
+  .toolbar{display:flex;gap:8px;margin-bottom:10px}
+  .toolbar input{flex:1}
+  .seg{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+  .seg button{background:var(--bg);color:var(--muted);font-size:12.5px;padding:7px 12px;border-radius:99px;font-weight:500}
+  .seg button.on{background:var(--green);color:#fff}
+</style>
+</head>
+<body>
+<header>
+  <h1>💰 Sổ Chi Tiêu</h1>
+  <p>Ghi một dòng mỗi ngày — cuối tháng biết tiền đi đâu</p>
+</header>
+<main>
+
+  <!-- TAB: GHI -->
+  <section id="tab-add" class="tab active">
+    <div class="card">
+      <h2>Ghi giao dịch</h2>
+      <div class="seg" id="kindSeg">
+        <button class="on" data-kind="expense">🔴 Chi tiền</button>
+        <button data-kind="income">🟢 Thu tiền</button>
+      </div>
+      <div class="grid2">
+        <div><label>Số tiền (đồng)</label><input id="f-amount" type="number" min="1" step="500" placeholder="35000" inputmode="numeric"></div>
+        <div><label>Ngày</label><input id="f-date" type="date"></div>
+      </div>
+      <div style="margin-top:10px"><label>Danh mục</label><select id="f-cat"></select></div>
+      <div style="margin-top:10px"><label>Ghi chú</label><input id="f-note" placeholder="VD: cơm trưa, xăng xe…" maxlength="120"></div>
+      <div style="margin-top:12px"><button class="btn-primary" onclick="addTx()">Lưu giao dịch</button></div>
+      <div class="seg" style="margin-top:12px;margin-bottom:0">
+        <button onclick="quick(35000,'cơm trưa')">🍜 35k cơm</button>
+        <button onclick="quick(15000,'cà phê')">☕ 15k cà phê</button>
+        <button onclick="quick(20000,'xăng xe')">🛵 20k xăng</button>
+      </div>
+    </div>
+    <div class="card"><h2>Giao dịch gần đây</h2><div id="recent"></div></div>
+  </section>
+
+  <!-- TAB: DANH SÁCH -->
+  <section id="tab-list" class="tab">
+    <div class="card">
+      <div class="toolbar">
+        <input id="q" placeholder="Tìm theo ghi chú / danh mục…" oninput="debounce(loadList)">
+      </div>
+      <div class="toolbar">
+        <input type="month" id="listMonth" onchange="loadList()">
+        <select id="listKind" onchange="loadList()" style="max-width:130px">
+          <option value="">Tất cả</option><option value="expense">Chi</option><option value="income">Thu</option>
+        </select>
+      </div>
+      <div id="txList"></div>
+    </div>
+  </section>
+
+  <!-- TAB: BÁO CÁO -->
+  <section id="tab-report" class="tab">
+    <div class="card">
+      <div class="toolbar"><input type="month" id="repMonth" onchange="loadReport()"></div>
+      <div class="sum">
+        <div><div class="k">Thu</div><div class="v inc" id="r-inc">0</div></div>
+        <div><div class="k">Chi</div><div class="v exp" id="r-exp">0</div></div>
+        <div><div class="k">Còn lại</div><div class="v" id="r-net">0</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>6 tháng gần nhất</h2>
+      <div class="bars" id="trendBars"></div>
+      <div class="legend"><span><i class="dot" style="background:var(--green)"></i>Thu</span><span><i class="dot" style="background:var(--red)"></i>Chi</span></div>
+    </div>
+    <div class="card"><h2>Chi theo danh mục</h2><div id="byCat"></div></div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h2 style="margin:0">Ngân sách tháng</h2>
+        <button class="btn-ghost" onclick="openBudget()">+ Đặt hạn mức</button>
+      </div>
+      <div id="budgetList"></div>
+    </div>
+    <div class="card">
+      <h2>Dữ liệu</h2>
+      <div class="grid2">
+        <a href="/api/export.csv" download><button class="btn-ghost" style="width:100%">⬇ Xuất CSV</button></a>
+        <button class="btn-ghost" onclick="document.getElementById('csvFile').click()">⬆ Nhập CSV</button>
+      </div>
+      <input type="file" id="csvFile" accept=".csv,text/csv" hidden onchange="importCsv(this)">
+      <p style="font-size:12px;color:var(--muted);margin-top:8px">CSV mở được bằng Excel / Google Sheets. Tiếng Việt có dấu hiển thị đúng.</p>
+    </div>
+  </section>
+
+  <!-- TAB: NGÂN SÁCH NHANH -->
+  <section id="tab-budget" class="tab">
+    <div class="card">
+      <h2>Đặt hạn mức chi tiêu</h2>
+      <div class="grid2">
+        <div><label>Tháng</label><input type="month" id="b-month"></div>
+        <div><label>Hạn mức (đ)</label><input type="number" id="b-limit" min="1000" step="10000" placeholder="2000000"></div>
+      </div>
+      <div style="margin-top:10px"><label>Danh mục chi</label><select id="b-cat"></select></div>
+      <div style="margin-top:12px"><button class="btn-primary" onclick="saveBudget()">Lưu hạn mức</button></div>
+    </div>
+    <div class="card"><h2>Hạn mức đã đặt</h2><div id="budgetList2"></div></div>
+  </section>
+
+  <div class="empty" id="err" style="display:none"></div>
+</main>
+
+<nav>
+  <button class="active" data-tab="add"><span class="ico">✏️</span>Ghi</button>
+  <button data-tab="list"><span class="ico">📋</span>Danh sách</button>
+  <button data-tab="report"><span class="ico">📊</span>Báo cáo</button>
+  <button data-tab="budget"><span class="ico">🎯</span>Ngân sách</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const fmt = n => new Intl.NumberFormat('vi-VN').format(n) + ' đ';
+const today = () => new Date().toISOString().slice(0,10);
+const curMonth = () => today().slice(0,7);
+let KIND = 'expense', CATS = [];
+
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1800); }
+let debTimer; function debounce(fn){ clearTimeout(debTimer); debTimer=setTimeout(fn,300); }
+
+async function api(path, opts={}){
+  const r = await fetch('/api'+path, {headers:{'Content-Type':'application/json'},...opts});
+  if(!r.ok){ const e = await r.json().catch(()=>({detail:r.statusText})); throw new Error(e.detail||'Lỗi'); }
+  return r.json();
+}
+
+// ---------- Tabs ----------
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  $('#tab-'+b.dataset.tab).classList.add('active');
+  if(b.dataset.tab==='list') loadList();
+  if(b.dataset.tab==='report') loadReport();
+  if(b.dataset.tab==='budget') loadBudgets();
+});
+
+// ---------- Kind segment ----------
+document.querySelectorAll('#kindSeg button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#kindSeg button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); KIND = b.dataset.kind; fillCats();
+});
+
+function fillCats(){
+  const sel = $('#f-cat');
+  const list = CATS.filter(c=>c.kind===KIND);
+  sel.innerHTML = list.map(c=>`<option value="${c.id}">${c.icon} ${c.name}</option>`).join('');
+}
+
+async function boot(){
+  CATS = await api('/categories');
+  fillCats();
+  $('#f-date').value = today();
+  $('#listMonth').value = curMonth();
+  $('#repMonth').value = curMonth();
+  $('#b-month').value = curMonth();
+  $('#b-cat').innerHTML = CATS.filter(c=>c.kind==='expense').map(c=>`<option value="${c.id}">${c.icon} ${c.name}</option>`).join('');
+  loadRecent();
+}
+
+// ---------- Ghi giao dịch ----------
+async function addTx(){
+  const amount = parseInt($('#f-amount').value||'0',10);
+  if(!amount || amount<=0){ toast('Nhập số tiền hợp lệ'); return; }
+  try{
+    await api('/transactions',{method:'POST',body:JSON.stringify({
+      ts:$('#f-date').value||today(), amount, kind:KIND,
+      category_id:+$('#f-cat').value, note:$('#f-note').value.trim()
+    })});
+    $('#f-amount').value=''; $('#f-note').value='';
+    toast('Đã lưu ✓'); loadRecent();
+  }catch(e){ toast(e.message); }
+}
+async function quick(amount, note){
+  try{
+    const list = CATS.filter(c=>c.kind==='expense');
+    await api('/transactions',{method:'POST',body:JSON.stringify({
+      ts:today(), amount, kind:'expense', category_id:list[0].id, note
+    })});
+    toast('Đã lưu ✓'); loadRecent();
+  }catch(e){ toast(e.message); }
+}
+async function loadRecent(){
+  const {items} = await api('/transactions?limit=8');
+  $('#recent').innerHTML = items.length ? items.map(rowHtml).join('') : '<div class="empty">Chưa có giao dịch nào</div>';
+}
+function rowHtml(t, deletable=true){
+  const sign = t.kind==='expense'? '-' : '+';
+  return `<div class="row">
+    <div class="ic">${t.icon||'📦'}</div>
+    <div class="mid"><div class="t">${esc(t.category)}</div>
+      <div class="s">${t.ts}${t.note?' · '+esc(t.note):''}</div></div>
+    <span class="money ${t.kind==='expense'?'exp':'inc'}">${sign}${fmt(t.amount)}</span>
+    ${deletable?`<button class="btn-x" onclick="delTx(${t.id})" title="Xoá">×</button>`:''}
+  </div>`;
+}
+function esc(s){ return (s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+async function delTx(id){
+  if(!confirm('Xoá giao dịch này?')) return;
+  try{ await api('/transactions/'+id,{method:'DELETE'}); toast('Đã xoá'); loadRecent(); loadList(); }
+  catch(e){ toast(e.message); }
+}
+
+// ---------- Danh sách ----------
+let listTimer;
+function debounce2(fn){ clearTimeout(listTimer); listTimer=setTimeout(fn,300); }
+async function loadList(){
+  const m = $('#listMonth').value, k = $('#listKind').value, q = $('#q').value.trim();
+  const qs = new URLSearchParams({limit:300});
+  if(m) qs.set('month',m); if(k) qs.set('kind',k); if(q) qs.set('q',q);
+  const {total, items} = await api('/transactions?'+qs);
+  $('#txList').innerHTML = items.length
+    ? `<p style="font-size:12.5px;color:var(--muted);margin-bottom:4px">${total} giao dịch</p>` + items.map(rowHtml).join('')
+    : '<div class="empty">Không có giao dịch phù hợp</div>';
+}
+$('#q').addEventListener('input', ()=>debounce2(loadList));
+
+// ---------- Báo cáo ----------
+async function loadReport(){
+  const m = $('#repMonth').value || curMonth();
+  const rep = await api('/report?month='+m);
+  $('#r-inc').textContent = fmt(rep.income);
+  $('#r-exp').textContent = fmt(rep.expense);
+  $('#r-net').textContent = fmt(rep.net);
+  $('#r-net').className = 'v ' + (rep.net>=0?'inc':'exp');
+
+  const tr = await api(`/trend?end_month=${m}&months=6`);
+  const max = Math.max(1, ...tr.flatMap(x=>[x.income,x.expense]));
+  $('#trendBars').innerHTML = tr.map(x=>`
+    <div class="col" title="${x.month}">
+      <div style="display:flex;gap:2px;width:100%;align-items:flex-end;height:100%">
+        <div class="b i" style="height:${Math.round(x.income/max*100)}%"></div>
+        <div class="b e" style="height:${Math.round(x.expense/max*100)}%"></div>
+      </div>
+      <div class="lb">T${x.month.slice(5)}</div>
+    </div>`).join('');
+
+  const expenses = rep.by_category.filter(c=>c.kind==='expense');
+  const totalExp = expenses.reduce((s,c)=>s+c.total,0)||1;
+  $('#byCat').innerHTML = expenses.length ? expenses.map(c=>`
+    <div style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;font-size:13.5px">
+        <span>${c.icon} ${esc(c.name)} <span style="color:var(--muted);font-size:12px">(${c.count} lần)</span></span>
+        <b>${fmt(c.total)}</b>
+      </div>
+      <div class="prog"><i style="width:${Math.round(c.total/totalExp*100)}%"></i></div>
+    </div>`).join('') : '<div class="empty">Chưa có khoản chi nào trong tháng này</div>';
+
+  renderBudgets($('#budgetList'), rep.budgets);
+}
+
+function renderBudgets(el, budgets){
+  el.innerHTML = budgets.length ? budgets.map(b=>`
+    <div class="bud">
+      <div class="l1"><span>${b.icon} ${esc(b.name)}</span>
+        <span>${fmt(b.spent)} / ${fmt(b.limit_amount)} (${b.pct}%)</span></div>
+      <div class="prog ${b.over?'over':''}"><i style="width:${Math.min(100,b.pct)}%"></i></div>
+      ${b.over?`<div style="font-size:12px;color:var(--red);margin-top:3px">Vượt ${fmt(b.spent-b.limit_amount)}</div>`:''}
+    </div>`).join('') : '<div class="empty">Chưa đặt ngân sách. Sang tab Ngân sách để đặt.</div>';
+}
+
+// ---------- Ngân sách ----------
+async function saveBudget(){
+  try{
+    await api('/budgets',{method:'POST',body:JSON.stringify({
+      month:$('#b-month').value, category_id:+$('#b-cat').value, limit_amount:parseInt($('#b-limit').value||'0',10)
+    })});
+    toast('Đã lưu hạn mức ✓'); loadBudgets();
+  }catch(e){ toast(e.message); }
+}
+async function loadBudgets(){
+  const m = $('#b-month').value || curMonth();
+  const list = await api('/budgets?month='+m);
+  const html = list.length ? list.map(b=>`
+    <div class="bud">
+      <div class="l1"><span>${b.icon} ${esc(b.name)}</span>
+        <span>${fmt(b.spent)} / ${fmt(b.limit_amount)}
+          <button class="btn-danger" style="margin-left:6px" onclick="delBudget(${b.id})">Xoá</button></span></div>
+      <div class="prog ${b.spent>b.limit_amount?'over':''}">
+        <i style="width:${Math.min(100, Math.round(b.spent*100/b.limit_amount))}%"></i></div>
+    </div>`).join('') : '<div class="empty">Chưa có hạn mức cho tháng này</div>';
+  $('#budgetList2').innerHTML = html;
+}
+async function openBudget(){ document.querySelector('nav button[data-tab="budget"]').click(); }
+async function delBudget(id){ await api('/budgets/'+id,{method:'DELETE'}); loadBudgets(); }
+
+// ---------- CSV ----------
+async function importCsv(input){
+  const f = input.files[0]; if(!f) return;
+  const text = await f.text();
+  try{
+    const r = await api('/import',{method:'POST',body:JSON.stringify({csv:text})});
+    toast(`Đã nhập ${r.added} dòng, bỏ qua ${r.skipped}`); loadRecent();
+  }catch(e){ toast(e.message); }
+  input.value='';
+}
+
+boot().catch(e=>{ $('#err').style.display='block'; $('#err').textContent = 'Không tải được dữ liệu: '+e.message; });
+</script>
+</body>
+</html>
